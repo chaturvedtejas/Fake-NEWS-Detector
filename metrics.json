@@ -1,0 +1,24 @@
+{
+  "train_articles": 22663,
+  "test_articles": 15558,
+  "test_from": "2017-07-01",
+  "accuracy": 0.9342,
+  "macro_f1": 0.8981,
+  "always_real_accuracy": 0.8271,
+  "confusion_matrix": {
+    "rows": [
+      "fake",
+      "real"
+    ],
+    "values": [
+      [
+        2638,
+        52
+      ],
+      [
+        972,
+        11896
+      ]
+    ]
+  }
+}

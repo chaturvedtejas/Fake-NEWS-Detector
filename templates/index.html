@@ -1,38 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fake News Detector</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background: #f8f9fa; }
-        .container { max-width: 600px; margin-top: 60px; }
-        .card { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fake News Detector</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font: 16px/1.5 system-ui, sans-serif; background: #f8f9fa; color: #212529; margin: 0; }
+    main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+    h1 { margin: 0; } .lead { color: #495057; }
+    textarea { width: 100%; padding: 12px; font: inherit; border: 1px solid #adb5bd; border-radius: 8px; }
+    button { width: 100%; margin-top: 12px; padding: 12px; font: inherit; font-weight: 600; color: #fff; background: #0b5ed7; border: 0; border-radius: 8px; cursor: pointer; }
+    .card { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0002; padding: 20px; margin-top: 24px; }
+    .label { font-size: 2rem; font-weight: 700; margin: 0; } .Real { color: #146c43; } .Fake, .error { color: #b02a37; }
+    small { color: #495057; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="text-center mb-4">
-            <h1 class="display-5">Fake News Detector</h1>
-            <p class="lead">Enter news text below to check if it's real or fake.</p>
-        </div>
-        <form method="POST" action="/">
-            <div class="mb-3">
-                <textarea class="form-control" name="news" rows="6" placeholder="Paste or type news text here..." required>{{ news_text }}</textarea>
-            </div>
-            <div class="d-grid">
-                <button type="submit" class="btn btn-primary btn-lg">Check News</button>
-            </div>
-        </form>
-        {% if result %}
-        <div class="card mt-4">
-            <div class="card-body text-center">
-                <h4 class="card-title">Result</h4>
-                <p class="display-6 fw-bold text-{{ 'success' if result == 'Real' else 'danger' }}">{{ result }}</p>
-            </div>
-        </div>
-        {% endif %}
-    </div>
+<main>
+  <h1>Fake News Detector</h1>
+  <p class="lead">Paste a news article. The detector checks its writing style, not its facts.</p>
+  <form method="post">
+    <textarea name="news" rows="9" aria-label="News text" placeholder="Paste the article text here..." required>{{ news_text }}</textarea>
+    <button>Check news</button>
+  </form>
+  {% if result and result.error %}
+  <p class="card error" role="alert">{{ result.error }}</p>
+  {% elif result %}
+  <div class="card">
+    <p class="label {{ result.label }}">Looks {{ result.label|lower }}</p>
+    <p>Model score: {{ '%.0f'|format(result.score * 100) }}%</p>
+    <p>Words that pushed it this way: {{ result.words|join(', ') }}</p>
+    <small>On {{ '{:,}'.format(metrics.test_articles) }} later articles, the model was right {{ '%.1f'|format(metrics.accuracy * 100) }}% of the time. It learned from US political news of 2015 to 2017, so be careful with anything else.</small>
+  </div>
+  {% endif %}
+</main>
 </body>
-</html> 
+</html>
